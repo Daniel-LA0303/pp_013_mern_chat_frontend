@@ -2,7 +2,7 @@ import React from "react";
 
 function Loading() {
   return (
-    <div className="flex h-screen items-center justify-center bg-slate-600">
+    <div className="flex h-screen items-center justify-center bg-slate-100">
         <div className="flex w-52 flex-col gap-4">
           <div className="flex items-center gap-4">
             <div className="skeleton h-16 w-16 shrink-0 rounded-full"></div>

@@ -5,3 +5,8 @@
 .flex-1::-webkit-scrollbar {
   display: none;
 }
+
+body{
+  background-color: #f3f4f6; /* light theme*/
+  /* background-color: #171717; */ /* dark theme*/
+}
