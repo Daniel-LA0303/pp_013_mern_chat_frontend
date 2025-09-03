@@ -5,7 +5,15 @@ import { useAuth } from "../context/AuthProvider";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 function Signup() {
+
+  /**
+   * states context
+   */
   const [authUser, setAuthUser] = useAuth();
+
+  /**
+   * form
+   */
   const {
     register,
     handleSubmit,
@@ -13,28 +21,41 @@ function Signup() {
     formState: { errors },
   } = useForm();
 
+  // validate and watch password
   const password = watch("password", "");
   const confirmPassword = watch("confirmPassword", "");
 
+  // validate match passowrd
   const validatePasswordMatch = (value) => {
     return value === password || "Passwords do not match";
   };
 
   const onSubmit = async (data) => {
+
+    // 1. build data
     const userInfo = {
       fullname: data.fullname,
       email: data.email,
       password: data.password,
       confirmPassword: data.confirmPassword,
     };
-    // console.log(userInfo);
+
+
+    // 2. post new user
     await axios
       .post("/api/user/signup", userInfo)
       .then((response) => {
+
+        console.log(response);
+
         if (response.data) {
           toast.success("Signup successful");
         }
+
+        // save data in local storage
         localStorage.setItem("ChatApp", JSON.stringify(response.data));
+
+        // set user in context
         setAuthUser(response.data);
       })
       .catch((error) => {
@@ -44,145 +65,132 @@ function Signup() {
       });
   };
   return (
-    <>
-      <div className="flex h-screen items-center justify-center">
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="border border-black px-6 py-2 rounded-md space-y-3 w-96"
-        >
-          <h1 className="text-2xl items-center text-blue-600 font-bold">
-            Messenger
-          </h1>
-
-          <h2 className="text-2xl items-center">
-            Create a new{" "}
-            <span className="text-blue-600 font-semibold">Account</span>
-          </h2>
-         
-          {/* Fullname */}
-          <label className="input input-bordered flex items-center gap-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              className="w-4 h-4 opacity-70"
-            >
-              <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z" />
-            </svg>
-            <input
-              type="text"
-              className="grow"
-              placeholder="Fullname"
-              {...register("fullname", { required: true })}
-            />
-          </label>
-          {errors.fullname && (
-            <span className="text-red-500 text-sm font-semibold">
-              This field is required
-            </span>
-          )}
-          {/* Email */}
-          <label className="input input-bordered flex items-center gap-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              className="w-4 h-4 opacity-70"
-            >
-              <path d="M2.5 3A1.5 1.5 0 0 0 1 4.5v.793c.026.009.051.02.076.032L7.674 8.51c.206.1.446.1.652 0l6.598-3.185A.755.755 0 0 1 15 5.293V4.5A1.5 1.5 0 0 0 13.5 3h-11Z" />
-              <path d="M15 6.954 8.978 9.86a2.25 2.25 0 0 1-1.956 0L1 6.954V11.5A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5V6.954Z" />
-            </svg>
-            <input
-              type="email"
-              className="grow"
-              placeholder="Email"
-              {...register("email", { required: true })}
-            />
-          </label>
-          {errors.email && (
-            <span className="text-red-500 text-sm font-semibold">
-              This field is required
-            </span>
-          )}
-
-          {/* Password */}
-          <label className="input input-bordered flex items-center gap-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              className="w-4 h-4 opacity-70"
-            >
-              <path
-                fillRule="evenodd"
-                d="M14 6a4 4 0 0 1-4.899 3.899l-1.955 1.955a.5.5 0 0 1-.353.146H5v1.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-2.293a.5.5 0 0 1 .146-.353l3.955-3.955A4 4 0 1 1 14 6Zm-4-2a.75.75 0 0 0 0 1.5.5.5 0 0 1 .5.5.75.75 0 0 0 1.5 0 2 2 0 0 0-2-2Z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <input
-              type="password"
-              className="grow"
-              placeholder="password"
-              {...register("password", { required: true })}
-            />
-          </label>
-          {errors.password && (
-            <span className="text-red-500 text-sm font-semibold">
-              This field is required
-            </span>
-          )}
-
-          {/*Confirm Password */}
-          <label className="input input-bordered flex items-center gap-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              className="w-4 h-4 opacity-70"
-            >
-              <path
-                fillRule="evenodd"
-                d="M14 6a4 4 0 0 1-4.899 3.899l-1.955 1.955a.5.5 0 0 1-.353.146H5v1.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-2.293a.5.5 0 0 1 .146-.353l3.955-3.955A4 4 0 1 1 14 6Zm-4-2a.75.75 0 0 0 0 1.5.5.5 0 0 1 .5.5.75.75 0 0 0 1.5 0 2 2 0 0 0-2-2Z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <input
-              type="password"
-              className="grow"
-              placeholder="confirm password"
-              {...register("confirmPassword", {
-                required: true,
-                validate: validatePasswordMatch,
-              })}
-            />
-          </label>
-          {errors.confirmPassword && (
-            <span className="text-red-500 text-sm font-semibold">
-              {errors.confirmPassword.message}
-            </span>
-          )}
-
-          {/* Text & Button */}
-          <div className="flex justify-center">
-              <input
-                type="submit"
-                value="Signup"
-                className="text-white bg-blue-600 cursor-pointer w-full rounded-lg py-2"
-              ></input>
+    <div className="min-h-screen bg-gradient-to-br bg-white flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-blue-50 rounded-xl shadow-2xl overflow-hidden">
+        <div className="p-8">
+          <div className="text-center mb-8">
+            <div className="flex justify-center mb-4">
+              <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
+                <span className="text-white text-2xl font-bold">M</span>
+              </div>
             </div>
-            <p>
-              Have any Account?{" "}
+            <h1 className="text-3xl font-bold text-gray-800">Create Account</h1>
+            <p className="text-gray-600 mt-2">Sign up to join Messenger</p>
+          </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            {/* Fullname Field */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span className="text-gray-400">👤</span>
+                </div>
+                <input
+                  type="text"
+                  className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                  placeholder="Enter your full name"
+                  {...register("fullname", { required: true })}
+                />
+              </div>
+              {errors.fullname && (
+                <p className="mt-1 text-sm text-red-600">This field is required</p>
+              )}
+            </div>
+
+            {/* Email Field */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span className="text-gray-400">@</span>
+                </div>
+                <input
+                  type="email"
+                  className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                  placeholder="Enter your email"
+                  {...register("email", { required: true })}
+                />
+              </div>
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-600">This field is required</p>
+              )}
+            </div>
+
+            {/* Password Field */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span className="text-gray-400">🔒</span>
+                </div>
+                <input
+                  type="password"
+                  className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                  placeholder="Enter your password"
+                  {...register("password", { required: true })}
+                />
+              </div>
+              {errors.password && (
+                <p className="mt-1 text-sm text-red-600">This field is required</p>
+              )}
+            </div>
+
+            {/* Confirm Password Field */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span className="text-gray-400">🔒</span>
+                </div>
+                <input
+                  type="password"
+                  className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                  placeholder="Confirm your password"
+                  {...register("confirmPassword", {
+                    required: true,
+                    validate: validatePasswordMatch,
+                  })}
+                />
+              </div>
+              {errors.confirmPassword && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.confirmPassword.message}
+                </p>
+              )}
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200"
+            >
+              Sign Up
+            </button>
+          </form>
+
+          {/* Login Link */}
+          <div className="text-center mt-6">
+            <p className="text-gray-600">
+              Already have an account?{" "}
               <Link
                 to={"/login"}
-                className="text-blue-500 underline cursor-pointer ml-1"
+                className="text-blue-600 font-semibold hover:text-blue-500 transition duration-200"
               >
-                {" "}
                 Login
               </Link>
             </p>
-        </form>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="bg-gray-50 px-8 py-4 border-t border-gray-200">
+          <p className="text-xs text-center text-gray-500">
+            &copy; 2025 Messenger. All rights reserved.
+          </p>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 
