@@ -1,17 +1,25 @@
 import React, { useEffect, useState } from "react";
-import { useSocketContext } from "./SocketContext";
-import useConversation from "../statemanage/useConversation.js";
-import sound from "../assets/notification.mp3";
+import { useSocketContext } from "../SocketContext.jsx";
+import useConversation from "../../statemanage/useConversation.js";
+import sound from "../../assets/notification.mp3";
 import axios from "axios";
 import Cookies from "js-cookie";
 
 const useGetSocketMessage = () => {
-  const { socket } = useSocketContext();
-  const { messages, setMessage, selectedConversation, setSelectedConversation } = useConversation();
-  const [notifications, setNotifications] = useState({}); // Notificaciones por usuario
-  const [unreadMessages, setUnreadMessages] = useState(0); // Contador de mensajes no leídos
 
-  // Obtener los mensajes no leídos al reconectar
+  // socket 
+  const { socket } = useSocketContext();
+
+  // context zustand
+  const { messages, setMessage, selectedConversation, setSelectedConversation } = useConversation();
+
+  // notifications by user
+  const [notifications, setNotifications] = useState({});
+
+  // count messages that it have been readed
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  // get messages unread
   useEffect(() => {
     const fetchUnreadMessages = async () => {
 
@@ -25,7 +33,7 @@ const useGetSocketMessage = () => {
           },
         });
         console.log("mesnajes no leidos", response);
-        
+
         setUnreadMessages(response.data.unreadMessagesCount);
       } catch (error) {
         console.error("Error al obtener los mensajes no leídos", error);
@@ -34,41 +42,55 @@ const useGetSocketMessage = () => {
 
     fetchUnreadMessages();
 
+    // Listen for new incoming messages via socket
     socket.on("newMessage", (newMessage) => {
+      // Play notification sound
       const notification = new Audio(sound);
       notification.play();
 
+      // If message belongs to current conversation, add to messages
       if (selectedConversation && newMessage.senderId === selectedConversation._id) {
-        // Si el mensaje pertenece a la conversación activa, agrégalo a messages
         setMessage([...messages, newMessage]);
       } else {
-        // Si no, incrementamos el contador de notificaciones para ese usuario
+        // If message is from another conversation, increment notifications
         setNotifications((prev) => ({
           ...prev,
           [newMessage.senderId]: (prev[newMessage.senderId] || 0) + 1,
         }));
-        // Incrementar el contador global de mensajes no leídos
+        // Increment total unread messages count
         setUnreadMessages((prev) => prev + 1);
       }
     });
 
+    // Cleanup: remove socket listener on unmount
     return () => {
       socket.off("newMessage");
     };
+
   }, [socket, messages, selectedConversation, setMessage]);
 
+  /**
+   * functions
+   */
+
+  // Handle selecting a conversation and resetting its notifications
   const handleSelectConversation = (user) => {
+
     setSelectedConversation(user);
-    // Limpiar notificaciones si el usuario abre la conversación
+    
+    // Reset notifications for this user
     setNotifications((prev) => ({
       ...prev,
       [user._id]: 0,
     }));
-    // Cuando se seleccione la conversación, restablecer el contador de mensajes no leídos
+    // Reset unread messages count
     setUnreadMessages(0);
   };
 
+
+
   return { notifications, setNotifications, unreadMessages, handleSelectConversation };
 };
+
 export default useGetSocketMessage;
 

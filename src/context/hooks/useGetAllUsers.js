@@ -1,9 +1,17 @@
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import axios from "axios";
+
+
 function useGetAllUsers() {
+
+  // all users state
   const [allUsers, setAllUsers] = useState([]);
+
+  // loading
   const [loading, setLoading] = useState(false);
+
+  // useEffect to get all users from api
   useEffect(() => {
     const getUsers = async () => {
       setLoading(true);
@@ -23,6 +31,7 @@ function useGetAllUsers() {
     };
     getUsers();
   }, []);
+  
   return [allUsers, loading];
 }
 

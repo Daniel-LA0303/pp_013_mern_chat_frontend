@@ -5,9 +5,13 @@ import { CiMenuFries } from "react-icons/ci";
 
 function Chatuser() {
 
+  // we get state zustand
   const { selectedConversation } = useConversation();
+
+  // we get online users from socket context
   const { onlineUsers } = useSocketContext();
 
+  // if user is online
   const getOnlineUsersStatus = (userId) => {
     return onlineUsers.includes(userId) ? "Online" : "Offline";
   };

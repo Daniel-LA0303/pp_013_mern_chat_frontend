@@ -5,7 +5,7 @@ import Signup from "./components/Signup";
 import Login from "./components/Login";
 import { useAuth } from "./context/AuthProvider";
 import { Toaster } from "react-hot-toast";
-import Logout from "./home/left1/Logout";
+
 
 import { Navigate, Route, Routes } from "react-router-dom";
 function App() {
@@ -23,12 +23,9 @@ function App() {
             authUser ? (
               <div className="flex h-[100vh] items-center m-auto w-[98vw] md:w-[95vw] lg:w-[80vw]">
                 {/* maybe logout will be a sidebar */}
-                <Logout />
                 <Left />
                 <Right />
               </div>
-
-
             
             ) : (
               <Navigate to={"/login"} />

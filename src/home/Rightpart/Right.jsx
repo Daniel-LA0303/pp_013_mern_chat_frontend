@@ -7,24 +7,27 @@ import { useAuth } from "../../context/AuthProvider.jsx";
 import { CiMenuFries } from "react-icons/ci";
 
 function Right() {
-  
+
+  // we get state zustand
   const { selectedConversation, setSelectedConversation } = useConversation();
-  console.log(selectedConversation);
+
+  // console.log(selectedConversation);
   
-
-
   return (
     <div className="w-full h-[94vh]  text-gray-300 rounded-md">
       <div>
         {!selectedConversation ? (
+          // No chat selected
           <NoChatSelected />
         ) : (
           <>
-            <Chatuser />
+            {/* user info card */}
+            <Chatuser /> 
             <div
               className=" flex-1 overflow-y-auto"
               style={{ maxHeight: "calc(87vh - 10vh)" }}
             >
+              {/* messages */}
               <Messages />
             </div>
             {/* <div className=""> */}

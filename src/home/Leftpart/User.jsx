@@ -2,20 +2,35 @@ import React, { useEffect } from "react";
 import useConversation from "../../statemanage/useConversation.js";
 import { useSocketContext } from "../../context/SocketContext.jsx";
 import { use } from "react";
-import useGetSocketMessage from "../../context/useGetSocketMessage.js";
+import useGetSocketMessage from "../../context/hooks/useGetSocketMessage.js";
 
 function User({ user }) {
+
+  // state zustand
   const { selectedConversation, setSelectedConversation } = useConversation();
+
+  // context socket to get online users
   const { socket, onlineUsers } = useSocketContext();
-  const { notifications, setNotifications } = useGetSocketMessage(); // Importamos las notificaciones
 
+  // notifications
+  const { notifications, setNotifications } = useGetSocketMessage(); 
+
+  // we select one user then we paint the messages
   const isSelected = selectedConversation?._id === user._id;
-  const isOnline = onlineUsers.includes(user._id);
-  const unreadMessages = notifications[user._id] || 0; // Mensajes no leídos
 
+  // Check if the user is online
+  const isOnline = onlineUsers.includes(user._id);
+
+  // Count unread messages for the user
+  const unreadMessages = notifications[user._id] || 0; 
+
+  // Handle user selection
   const handleSelectConversation = () => {
+
+    // insert user in zustand state
     setSelectedConversation(user);
-    // Limpiar notificaciones si el usuario abre la conversación
+
+    // clear notifications if user opens conversation
     setNotifications((prev) => ({
       ...prev,
       [user._id]: 0,

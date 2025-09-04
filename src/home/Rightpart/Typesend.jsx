@@ -1,14 +1,21 @@
 import React, { useState } from "react";
 import { IoSend } from "react-icons/io5";
-import useSendMessage from "../../context/useSendMessage.js";
+import useSendMessage from "../../context/hooks/useSendMessage.js";
 
 function Typesend() {
+
+  // we set message state
   const [message, setMessage] = useState("");
+
+  // we get loading and sendMessages from the custom hook
   const { loading, sendMessages } = useSendMessage();
 
+  // we handle form submission
   const handleSubmit = async (e) => {
     console.log(e);
     e.preventDefault();
+
+    // we send the message
     await sendMessages(message);
     setMessage("");
   };

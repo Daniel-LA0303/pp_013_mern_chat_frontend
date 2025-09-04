@@ -1,18 +1,33 @@
 import React, { useEffect, useState } from "react";
-import useConversation from "../statemanage/useConversation.js";
+import useConversation from "../../statemanage/useConversation.js";
 import axios from "axios";
+
+
 const useGetMessage = () => {
+
+  // Tracks whether messages are currently being fetched for UI feedback
   const [loading, setLoading] = useState(false);
+
+  // state zustand
   const { messages, setMessage, selectedConversation } = useConversation();
 
+  // useEffect to get mesages
   useEffect(() => {
+
     const getMessages = async () => {
+
       setLoading(true);
+
+      // Check if selectedConversation exists and has an _id
       if (selectedConversation && selectedConversation._id) {
+
+        // we get the messages for the selected conversation
         try {
           const res = await axios.get(
             `/api/message/get/${selectedConversation._id}`
           );
+
+          // set messages
           setMessage(res.data);
           setLoading(false);
         } catch (error) {
@@ -22,7 +37,10 @@ const useGetMessage = () => {
       }
     };
     getMessages();
+
   }, [selectedConversation, setMessage]);
+
+
   return { loading, messages };
 };
 
