@@ -14,7 +14,7 @@ function Left() {
 
   const [loading, setLoading] = useState(false);
   const [authUser, setAuthUser] = useAuth();
-  console.log(authUser);
+  // console.log(authUser);
 
   const navigate = useNavigate();
 

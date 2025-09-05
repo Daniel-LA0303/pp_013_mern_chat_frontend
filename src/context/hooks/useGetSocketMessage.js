@@ -5,6 +5,8 @@ import sound from "../../assets/notification.mp3";
 import axios from "axios";
 import Cookies from "js-cookie";
 
+
+// recibe y actualiza la UI en tiempo real.
 const useGetSocketMessage = () => {
 
   // socket 
@@ -32,7 +34,7 @@ const useGetSocketMessage = () => {
             Authorization: `Bearer ${token}`,
           },
         });
-        console.log("mesnajes no leidos", response);
+        // console.log("mesnajes no leidos", response);
 
         setUnreadMessages(response.data.unreadMessagesCount);
       } catch (error) {
@@ -42,6 +44,10 @@ const useGetSocketMessage = () => {
 
     fetchUnreadMessages();
 
+
+    // *******************************************
+    // SE ENCARGA DE ESCUCHAR LOS MENSAJES NUEVOS
+    // *******************************************
     // Listen for new incoming messages via socket
     socket.on("newMessage", (newMessage) => {
       // Play notification sound
@@ -57,6 +63,7 @@ const useGetSocketMessage = () => {
           ...prev,
           [newMessage.senderId]: (prev[newMessage.senderId] || 0) + 1,
         }));
+
         // Increment total unread messages count
         setUnreadMessages((prev) => prev + 1);
       }
@@ -74,22 +81,27 @@ const useGetSocketMessage = () => {
    */
 
   // Handle selecting a conversation and resetting its notifications
-  const handleSelectConversation = (user) => {
+  // const handleSelectConversation = (user) => {
 
-    setSelectedConversation(user);
-    
-    // Reset notifications for this user
-    setNotifications((prev) => ({
-      ...prev,
-      [user._id]: 0,
-    }));
-    // Reset unread messages count
-    setUnreadMessages(0);
-  };
+  //   setSelectedConversation(user);
+
+  //   if (socket) {
+  //     socket.emit("joinRoom", { conversationId: user._id });
+  //   }
 
 
+  //   // Reset notifications for this user
+  //   setNotifications((prev) => ({
+  //     ...prev,
+  //     [user._id]: 0,
+  //   }));
+  //   // Reset unread messages count
+  //   setUnreadMessages(0);
+  // };
 
-  return { notifications, setNotifications, unreadMessages, handleSelectConversation };
+
+
+  return { notifications, setNotifications, unreadMessages };
 };
 
 export default useGetSocketMessage;

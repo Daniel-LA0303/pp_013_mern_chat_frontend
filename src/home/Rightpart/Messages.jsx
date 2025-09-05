@@ -11,7 +11,7 @@ function Messages() {
 
   // listen for incoming messages and send me
   useGetSocketMessage(); // listing incoming messages
-  console.log(messages);
+  // console.log(messages);
 
   // auto scroll to last message
   const lastMsgRef = useRef();

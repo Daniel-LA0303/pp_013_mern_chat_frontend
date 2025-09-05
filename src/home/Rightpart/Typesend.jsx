@@ -12,7 +12,6 @@ function Typesend() {
 
   // we handle form submission
   const handleSubmit = async (e) => {
-    console.log(e);
     e.preventDefault();
 
     // we send the message

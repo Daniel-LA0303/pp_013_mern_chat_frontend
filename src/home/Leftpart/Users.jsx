@@ -9,7 +9,7 @@ function Users() {
 
   const [allUsers, loading] = useGetAllUsers();
 
-  console.log(allUsers);
+  // console.log(allUsers);
   return (
     <div>
       <h1 className="px-2 py-2 text-white font-semibold bg-blue-500 rounded-md text-center">

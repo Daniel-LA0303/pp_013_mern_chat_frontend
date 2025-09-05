@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import useConversation from "../../statemanage/useConversation.js";
 import axios from "axios";
+import { useSocketContext } from "../SocketContext.jsx";
 
 
 const useSendMessage = () => {
@@ -8,10 +9,16 @@ const useSendMessage = () => {
   // Tracks whether messages are currently being fetched for UI feedback
   const [loading, setLoading] = useState(false);
 
+  const { socket } = useSocketContext()
+
   // state zustand
   const { messages, setMessage, selectedConversation } = useConversation();
 
   // function to send messages
+
+  // *******************************************
+  // SE ENCARGA DE ENVIAR LOS MENSAJES NUEVOS
+  // *******************************************
   const sendMessages = async (message) => {
 
     setLoading(true);
@@ -23,6 +30,17 @@ const useSendMessage = () => {
 
       // set new message to conversation
       setMessage([...messages, res.data]);
+
+      /// estaba mal esto
+      // if (socket) {
+      //   socket.emit("sendMessage", {
+      //     senderId: res.data.senderId,
+      //     receiverId: res.data.receiverId,
+      //     message: res.data.message,
+      //     conversationId: res.data.conversationId,
+      //   });
+      // }
+
       setLoading(false);
     } catch (error) {
       console.log("Error in send messages", error);

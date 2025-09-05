@@ -8,7 +8,7 @@ function Message({ message }) {
   const authUser = JSON.parse(localStorage.getItem("ChatApp"));
 
   // we check if the message is from the auth user
-  const itsMe = message.senderId === authUser.user._id;
+  const itsMe = (message.senderId._id || message.senderId) === authUser.user._id;
 
   // we set chat bubble position and color
   const chatName = itsMe ? " chat-end" : "chat-start";
