@@ -18,31 +18,59 @@ export const SocketProvider = ({ children }) => {
   const [onlineUsers, setOnlineUsers] = useState([]);
 
   // auth user
-  const [authUser] = useAuth();
+  const {authUser} = useAuth();
 
+
+  // useEffect(() => {
+  //     // get users online if there is a auth user
+  //   if (authUser) {
+  //     const socket = io("http://192.168.100.3:4002", {
+  //       query: {
+  //         userId: authUser.user._id,
+  //       },
+  //     });
+  //     setSocket(socket);
+  //     socket.on("getOnlineUsers", (users) => {
+  //       setOnlineUsers(users);
+  //     });
+  //     return () => socket.close();
+  //   } else {
+
+  //     // if there isn't a auth user we close connection
+  //     if (socket) {
+  //       socket.close();
+  //       setSocket(null);
+  //     }
+  //   }
+  // }, [authUser]);
 
   useEffect(() => {
-      // get users online if there is a auth user
-    if (authUser) {
-      const socket = io("http://localhost:4002", {
-        query: {
-          userId: authUser.user._id,
-        },
-      });
-      setSocket(socket);
-      socket.on("getOnlineUsers", (users) => {
-        setOnlineUsers(users);
-      });
-      return () => socket.close();
-    } else {
+  if (!authUser) return;
 
-      // if there isn't a auth user we close connection
-      if (socket) {
-        socket.close();
-        setSocket(null);
-      }
-    }
-  }, [authUser]);
+  const socket = io("http://192.168.100.3:4002", {
+    query: { userId: authUser.user._id },
+  });
+
+  setSocket(socket);
+
+  // 1️⃣ Lista inicial de usuarios online
+  socket.on("initialOnlineUsers", (users) => {
+    setOnlineUsers(users);
+  });
+
+  // 2️⃣ Un usuario se conectó
+  socket.on("userOnline", ({ userId }) => {
+    setOnlineUsers(prev => [...prev, userId]);
+  });
+
+  // 3️⃣ Un usuario se desconectó
+  socket.on("userOffline", ({ userId }) => {
+    setOnlineUsers(prev => prev.filter(u => u !== userId));
+  });
+
+  return () => socket.close();
+}, [authUser]);
+
 
 
   return (

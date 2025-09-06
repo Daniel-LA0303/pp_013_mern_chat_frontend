@@ -13,7 +13,7 @@ import { useNavigate } from "react-router-dom";
 function Left() {
 
   const [loading, setLoading] = useState(false);
-  const [authUser, setAuthUser] = useAuth();
+  const {authUser, setAuthUser} = useAuth();
   // console.log(authUser);
 
   const navigate = useNavigate();

@@ -10,7 +10,7 @@ function Login() {
   /**
    * states context
    */
-  const [authUser, setAuthUser] = useAuth();
+  const {authUser, setAuthUser} = useAuth();
 
   /**
    * hooks

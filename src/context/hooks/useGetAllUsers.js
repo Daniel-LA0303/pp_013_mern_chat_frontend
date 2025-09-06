@@ -1,38 +1,38 @@
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import axios from "axios";
+import { useAuth } from "../AuthProvider";
 
 
 function useGetAllUsers() {
-
-  // all users state
-  const [allUsers, setAllUsers] = useState([]);
-
-  // loading
+  const { allUsers, addUser, prependUser, authUser } = useAuth(); // usamos el estado global
   const [loading, setLoading] = useState(false);
 
-  // useEffect to get all users from api
   useEffect(() => {
     const getUsers = async () => {
       setLoading(true);
       try {
-        const token = Cookies.get("jwt");
+        // const token = Cookies.get("jwt");
         const response = await axios.get("/api/user/allusers", {
           credentials: "include",
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${authUser.token}`,
           },
         });
-        setAllUsers(response.data);
-        setLoading(false);
+
+        // agregamos los usuarios al estado global
+        response.data.forEach((user) => addUser(user));
       } catch (error) {
         console.log("Error in useGetAllUsers: " + error);
+      } finally {
+        setLoading(false);
       }
     };
     getUsers();
-  }, []);
-  
-  return [allUsers, loading];
+  }, [addUser]);
+
+  // retornamos igual que antes
+  return [allUsers, loading, addUser, prependUser];
 }
 
 export default useGetAllUsers;

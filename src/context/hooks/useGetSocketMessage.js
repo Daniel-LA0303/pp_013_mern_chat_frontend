@@ -4,6 +4,7 @@ import useConversation from "../../statemanage/useConversation.js";
 import sound from "../../assets/notification.mp3";
 import axios from "axios";
 import Cookies from "js-cookie";
+import { useAuth } from "../AuthProvider.jsx";
 
 
 // recibe y actualiza la UI en tiempo real.
@@ -11,6 +12,8 @@ const useGetSocketMessage = () => {
 
   // socket 
   const { socket } = useSocketContext();
+
+    const { allUsers, addUser, prependUser, setAllUsers, authUser } = useAuth();
 
   // context zustand
   const { messages, setMessage, selectedConversation, setSelectedConversation } = useConversation();
@@ -25,13 +28,11 @@ const useGetSocketMessage = () => {
   useEffect(() => {
     const fetchUnreadMessages = async () => {
 
-      const token = Cookies.get("jwt");
-
       try {
         const response = await axios.get("/api/message/unread", {
           credentials: "include",
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${authUser.token}`,
           },
         });
         // console.log("mesnajes no leidos", response);
@@ -55,14 +56,48 @@ const useGetSocketMessage = () => {
       notification.play();
 
       // If message belongs to current conversation, add to messages
-      if (selectedConversation && newMessage.senderId === selectedConversation._id) {
+      if (selectedConversation &&
+        newMessage.senderId._id.toString() === selectedConversation._id.toString()) {
         setMessage([...messages, newMessage]);
+
+        console.log("NO PINTA NOTIFICACIONES");
+
       } else {
         // If message is from another conversation, increment notifications
-        setNotifications((prev) => ({
-          ...prev,
-          [newMessage.senderId]: (prev[newMessage.senderId] || 0) + 1,
-        }));
+
+        console.log("PINTA NOTIFICACIONES");
+
+         const sender = newMessage.senderId; // viene como objeto {_id, fullname, email...}
+    const senderId = sender._id || sender;
+
+    // 1. Moverlo arriba si ya existe o agregarlo si no existe
+setAllUsers((prev) => {
+  // Normalizamos: si senderId es objeto tomamos su _id, si no es objeto usamos el valor directo
+  const sender = typeof newMessage.senderId === "object"
+    ? {
+        _id: newMessage.senderId._id,
+        fullname: newMessage.senderId.fullname,
+        email: newMessage.senderId.email,
+      }
+    : { _id: newMessage.senderId };
+
+  const exists = prev.find((u) => u._id === sender._id);
+
+  if (exists) {
+    // moverlo al inicio
+    const merged = { ...exists, ...sender }; // mergea datos por si hay fullname/email nuevos
+    return [merged, ...prev.filter((u) => u._id !== sender._id)];
+  } else {
+    // crear conversación nueva y ponerla arriba
+    return [sender, ...prev];
+  }
+});
+
+    // 2. Incrementar notificaciones para ese usuario
+    setNotifications((prev) => ({
+      ...prev,
+      [senderId.toString()]: (prev[senderId.toString()] || 0) + 1,
+    }));
 
         // Increment total unread messages count
         setUnreadMessages((prev) => prev + 1);

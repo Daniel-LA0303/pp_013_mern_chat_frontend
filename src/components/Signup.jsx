@@ -9,7 +9,7 @@ function Signup() {
   /**
    * states context
    */
-  const [authUser, setAuthUser] = useAuth();
+  const {authUser, setAuthUser} = useAuth();
 
   /**
    * form

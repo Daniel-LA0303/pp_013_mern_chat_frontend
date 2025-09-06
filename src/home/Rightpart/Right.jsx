@@ -5,38 +5,36 @@ import Typesend from "./Typesend";
 import useConversation from "../../statemanage/useConversation.js";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { CiMenuFries } from "react-icons/ci";
+import { useParams } from "react-router-dom";
+import useGetAllUsers from "../../context/hooks/useGetAllUsers.js";
 
 function Right() {
 
   // we get state zustand
+   const { id } = useParams();
   const { selectedConversation, setSelectedConversation } = useConversation();
+  const [allUsers] = useGetAllUsers(); // tienes este hook ya en Users
 
-  // console.log(selectedConversation);
+  useEffect(() => {
+    if (id && !selectedConversation) {
+      const user = allUsers.find((u) => u._id === id);
+      if (user) setSelectedConversation(user);
+    }
+  }, [id, allUsers, selectedConversation, setSelectedConversation]);
   
   return (
-    <div className="w-full h-[94vh]  text-gray-300 rounded-md">
-      <div>
-        {!selectedConversation ? (
-          // No chat selected
-          <NoChatSelected />
-        ) : (
-          <>
-            {/* user info card */}
-            <Chatuser /> 
-            <div
-              className=" flex-1 overflow-y-auto"
-              style={{ maxHeight: "calc(87vh - 10vh)" }}
-            >
-              {/* messages */}
-              <Messages />
-            </div>
-            {/* <div className=""> */}
-              <Typesend />
-            {/* </div> */}
-            
-          </>
-        )}
-      </div>
+    <div className="w-full h-[94vh] text-gray-300 rounded-md">
+      {!selectedConversation ? (
+        <NoChatSelected />
+      ) : (
+        <>
+          <Chatuser />
+          <div className="flex-1 overflow-y-auto" style={{ maxHeight: "calc(87vh - 10vh)" }}>
+            <Messages />
+          </div>
+          <Typesend />
+        </>
+      )}
     </div>
   );
 }
@@ -44,7 +42,7 @@ function Right() {
 export default Right;
 
 const NoChatSelected = () => {
-  const [authUser] = useAuth();
+  const {authUser} = useAuth();
   // console.log(authUser);
   return (
     <>

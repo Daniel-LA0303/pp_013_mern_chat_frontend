@@ -29,11 +29,14 @@ function Message({ message }) {
     // we render the message
     <div>
       <div className="p-1">
-        <div className={`chat ${chatName}`}>
+        <div className={`chat ${chatName} flex flex-col`}>
+          <span className="text-sm font-semibold text-white">
+            {message.senderId.fullname}
+          </span>
           <div className={`chat-bubble  ${chatColor}`}>
             {message.message}
           </div>
-          <div className="chat-footer text-slate-600">{formattedTime}</div>
+          <div className="chat-footer text-white">{formattedTime}</div>
         </div>
       </div>
     </div>

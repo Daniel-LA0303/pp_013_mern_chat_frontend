@@ -8,29 +8,40 @@ import { Toaster } from "react-hot-toast";
 
 
 import { Navigate, Route, Routes } from "react-router-dom";
+
+function ChatLayout() {
+  return (
+    <div className="flex h-[100vh] items-center m-auto w-[98vw] md:w-[95vw] lg:w-[80vw]">
+      <Left />
+      <Right />
+    </div>
+  );
+}
+
 function App() {
 
-  const [authUser, setAuthUser] = useAuth();
+  const {authUser, setAuthUser} = useAuth();
 
-  // console.log(authUser);
-  
+  console.log(authUser);
+
   return (
     <>
       <Routes>
         <Route
           path="/"
-          element={
-            authUser ? (
-              <div className="flex h-[100vh] items-center m-auto w-[98vw] md:w-[95vw] lg:w-[80vw]">
-                {/* maybe logout will be a sidebar */}
-                <Left />
-                <Right />
-              </div>
-            
-            ) : (
-              <Navigate to={"/login"} />
-            )
-          }
+          element={authUser ? <Navigate to="/chat" /> : <Navigate to="/login" />}
+        />
+
+        {/* Chat sin selección */}
+        <Route
+          path="/chat"
+          element={authUser ? <ChatLayout /> : <Navigate to="/login" />}
+        />
+
+        {/* Chat con selección */}
+        <Route
+          path="/chat/:id"
+          element={authUser ? <ChatLayout /> : <Navigate to="/login" />}
         />
         <Route
           path="/login"
@@ -60,4 +71,3 @@ export default App;
 
 
 
- 

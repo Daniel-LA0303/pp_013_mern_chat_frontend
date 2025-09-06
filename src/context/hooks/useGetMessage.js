@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import useConversation from "../../statemanage/useConversation.js";
 import axios from "axios";
+import { useAuth } from "../AuthProvider.jsx";
 
 
 const useGetMessage = () => {
@@ -10,6 +11,8 @@ const useGetMessage = () => {
 
   // state zustand
   const { messages, setMessage, selectedConversation } = useConversation();
+
+    const { allUsers, addUser, prependUser, authUser } = useAuth();
 
   // useEffect to get mesages
   useEffect(() => {
@@ -24,8 +27,13 @@ const useGetMessage = () => {
         // we get the messages for the selected conversation
         try {
           const res = await axios.get(
-            `/api/message/get/${selectedConversation._id}`
-          );
+            `/api/message/get/${selectedConversation._id}`,
+            {
+              credentials: "include",
+              headers: {
+                Authorization: `Bearer ${authUser.token}`,
+              },
+        });
 
           // set messages
           setMessage(res.data);

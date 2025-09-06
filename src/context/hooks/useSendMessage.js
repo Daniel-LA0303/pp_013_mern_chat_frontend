@@ -2,12 +2,15 @@ import React, { useState } from "react";
 import useConversation from "../../statemanage/useConversation.js";
 import axios from "axios";
 import { useSocketContext } from "../SocketContext.jsx";
+import { useAuth } from "../AuthProvider.jsx";
 
 
 const useSendMessage = () => {
 
   // Tracks whether messages are currently being fetched for UI feedback
   const [loading, setLoading] = useState(false);
+
+    const { allUsers, addUser, prependUser, authUser } = useAuth();
 
   const { socket } = useSocketContext()
 
@@ -25,8 +28,12 @@ const useSendMessage = () => {
     try {
       const res = await axios.post(
         `/api/message/send/${selectedConversation._id}`,
-        { message }
-      );
+        { message },
+        {
+          headers: {
+            Authorization: `Bearer ${authUser.token}`,
+          },
+        });
 
       // set new message to conversation
       setMessage([...messages, res.data]);

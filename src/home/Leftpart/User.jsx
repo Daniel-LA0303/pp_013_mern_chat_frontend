@@ -3,8 +3,11 @@ import useConversation from "../../statemanage/useConversation.js";
 import { useSocketContext } from "../../context/SocketContext.jsx";
 import { use } from "react";
 import useGetSocketMessage from "../../context/hooks/useGetSocketMessage.js";
+import { useNavigate } from "react-router-dom";
 
 function User({ user }) {
+
+  const navigate = useNavigate();
 
   // state zustand
   const { selectedConversation, setSelectedConversation } = useConversation();
@@ -27,14 +30,15 @@ function User({ user }) {
   // Handle user selection
   const handleSelectConversation = () => {
 
-    // insert user in zustand state
-    setSelectedConversation(user);
+      navigate(`/chat/${user._id}`);
+      console.log("*******************");
+      
+     setSelectedConversation(user);
+  setNotifications((prev) => ({
+    ...prev,
+    [user._id]: 0,
+  }));
 
-    // clear notifications if user opens conversation
-    setNotifications((prev) => ({
-      ...prev,
-      [user._id]: 0,
-    }));
   };
 
   return (
