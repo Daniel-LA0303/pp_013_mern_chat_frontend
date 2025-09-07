@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import Left from "./home/Leftpart/Left";
 import Right from "./home/Rightpart/Right";
 import Signup from "./components/Signup";
@@ -8,21 +8,13 @@ import { Toaster } from "react-hot-toast";
 
 
 import { Navigate, Route, Routes } from "react-router-dom";
+import ChatLayout from "./components/ChatLayout";
 
-function ChatLayout() {
-  return (
-    <div className="flex h-[100vh] items-center m-auto w-[98vw] md:w-[95vw] lg:w-[80vw]">
-      <Left />
-      <Right />
-    </div>
-  );
-}
+
 
 function App() {
 
-  const {authUser, setAuthUser} = useAuth();
-
-  console.log(authUser);
+  const { authUser, setAuthUser } = useAuth();
 
   return (
     <>

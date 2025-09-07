@@ -30,32 +30,28 @@ function Messages() {
 
 
   return (
-    <div
-      className="flex-1 overflow-y-auto"
-      style={{ minHeight: "calc(92vh - 8vh)" }}
-    >
-      {loading ? (
-        <Loading />
-      ) : (
-
-        // we render messages
-        messages.length > 0 &&
+<div className="flex-1 overflow-y-auto">
+  {loading ? (
+    <Loading />
+  ) : (
+    <>
+      {messages.length > 0 ? (
         messages.map((message) => (
           <div key={message._id} ref={lastMsgRef}>
             <Message message={message} />
           </div>
         ))
-      )}
-
-      {/* no messages */}
-      {!loading && messages.length === 0 && (
-        <div>
-          <p className="text-center mt-[20%]">
+      ) : (
+        <div className="flex justify-center items-center h-full">
+          <p className="text-center text-slate-500">
             Say! Hi to start the conversation
           </p>
         </div>
       )}
-    </div>
+    </>
+  )}
+</div>
+
   );
 }
 

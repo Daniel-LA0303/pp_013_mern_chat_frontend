@@ -13,7 +13,7 @@ import { useNavigate } from "react-router-dom";
 function Left() {
 
   const [loading, setLoading] = useState(false);
-  const {authUser, setAuthUser} = useAuth();
+  const { authUser, setAuthUser } = useAuth();
   // console.log(authUser);
 
   const navigate = useNavigate();
@@ -44,28 +44,31 @@ function Left() {
   };
 
   return (
-    <div className="w-[30%] bg-gray-500 p-5 rounded-md mx-3 h-[94vh] text-white">
-      <div className="flex justify-between">
+    <div className="hidden sm:flex flex-col bg-gray-500 p-3 rounded-md mx-2 text-white max-h-screen w-80 h-full lg:w-96">
+      {/* Header */}
+      <div className="flex justify-between items-start mb-4">
         <div>
-          <h1 className="font-bold text-2xl text-slate-600">Chats</h1>
-          <h2 className="text-normal text-slate-600">Welcome <span className="font-bold">{authUser.user.email}</span></h2>
+          <h1 className="font-bold text-xl lg:text-2xl text-slate-600">Chats</h1>
+          <h2 className="text-sm lg:text-base text-slate-600">
+            Welcome <span className="font-bold">{authUser.user.email}</span>
+          </h2>
         </div>
-        <div className="align-bottom flex flex-col items-center justify-start ">
-          <button>
-            <CiLogout
-              className="p-2 hover:bg-blue-500 rounded-lg duration-300 text-slate-800 hover:text-white text-5xl"
-              onClick={handleLogout}
-            />
+        <div className="flex items-center">
+          <button onClick={handleLogout}>
+            <CiLogout className="p-2 hover:bg-blue-500 rounded-lg duration-300 text-slate-800 hover:text-white text-4xl lg:text-5xl" />
           </button>
         </div>
       </div>
+
+      {/* Search */}
       <Search />
 
-      {/* users form users */}
-      <div className=" overflow-y-auto">
+      {/* Users list */}
+      <div className="flex-1 overflow-y-auto mt-3">
         <Users />
       </div>
     </div>
+
 
   );
 }

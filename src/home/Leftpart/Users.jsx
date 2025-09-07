@@ -5,7 +5,7 @@ import useGetAllUsers from "../../context/hooks/useGetAllUsers";
 /**
  * this component only print users in sidebar left
  */
-function Users() {
+function Users({onSelect }) {
 
   const [allUsers, loading] = useGetAllUsers();
 
@@ -20,7 +20,11 @@ function Users() {
         style={{ maxHeight: "calc(84vh - 10vh)" }}
       >
         {allUsers.map((user, index) => (
-          <User key={index} user={user} />
+          <User 
+            key={index} 
+            user={user} 
+            onSelect={() => onSelect(onSelect)}
+          />
         ))}
       </div>
     </div>

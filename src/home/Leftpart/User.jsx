@@ -5,7 +5,7 @@ import { use } from "react";
 import useGetSocketMessage from "../../context/hooks/useGetSocketMessage.js";
 import { useNavigate } from "react-router-dom";
 
-function User({ user }) {
+function User({ user, onSelect }) {
 
   const navigate = useNavigate();
 
@@ -16,7 +16,7 @@ function User({ user }) {
   const { socket, onlineUsers } = useSocketContext();
 
   // notifications
-  const { notifications, setNotifications } = useGetSocketMessage(); 
+  const { notifications, setNotifications } = useGetSocketMessage();
 
   // we select one user then we paint the messages
   const isSelected = selectedConversation?._id === user._id;
@@ -25,27 +25,30 @@ function User({ user }) {
   const isOnline = onlineUsers.includes(user._id);
 
   // Count unread messages for the user
-  const unreadMessages = notifications[user._id] || 0; 
+  const unreadMessages = notifications[user._id] || 0;
 
   // Handle user selection
   const handleSelectConversation = () => {
 
-      navigate(`/chat/${user._id}`);
-      console.log("*******************");
-      
-     setSelectedConversation(user);
-  setNotifications((prev) => ({
-    ...prev,
-    [user._id]: 0,
-  }));
+    navigate(`/chat/${user._id}`);
+
+
+    setSelectedConversation(user);
+    setNotifications((prev) => ({
+      ...prev,
+      [user._id]: 0,
+    }));
+
+    if (window.innerWidth < 640) {
+      onSelect?.(); // función pasada desde Users → ChatLayout
+    }
 
   };
 
   return (
     <div
-      className={`mb-1 rounded-md hover:bg-blue-500 hover:rounded-md duration-300 hover:text-white ${
-        isSelected ? "bg-blue-500 hover:rounded-md" : "hover:rounded-md"
-      }`}
+      className={`mb-1 rounded-md hover:bg-blue-500 hover:rounded-md duration-300 hover:text-white ${isSelected ? "bg-blue-500 hover:rounded-md" : "hover:rounded-md"
+        }`}
       onClick={handleSelectConversation}
     >
       <div className="flex items-center space-x-4 px-2 py-3 cursor-pointer">
@@ -54,7 +57,7 @@ function User({ user }) {
             <img src="https://www.iconpacks.net/icons/2/free-user-icon-3296-thumb.png" />
           </div>
         </div>
-        <p className={`text-lg ${isSelected ? "text-white" : "text-slate-800"}`}>
+        <p className={`text-lg ${isSelected ? "text-white" : "text-white"}`}>
           {user.email}
         </p>
         {/* Mostrar el contador de mensajes no leídos */}
